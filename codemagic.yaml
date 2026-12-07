@@ -1,22 +1,31 @@
 workflows:
   ios-release:
-    name: Accounts Chat App iOS
+    name: Accounts Chat App - iPhone IPA
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
       flutter: stable
       xcode: latest
       cocoapods: default
+      ios_signing:
+        distribution_type: development
+        bundle_identifier: com.kotikbaimaker.accountschatapp
     scripts:
-      - name: Generate iOS project files
+      - name: Generate the iOS Xcode project
         script: |
-          flutter create --platforms=ios --org com.kotikbaimaker .
+          flutter create --platforms=ios --org com.kotikbaimaker --project-name accountschatapp .
+      - name: Configure iOS code signing
+        script: |
+          xcode-project use-profiles
       - name: Get Flutter packages
         script: |
           flutter pub get
-      - name: Build iOS IPA
+      - name: Install CocoaPods dependencies
         script: |
-          flutter build ipa --release --no-codesign
+          find . -name "Podfile" -execdir pod install \\;
+      - name: Build signed IPA
+        script: |
+          flutter build ipa --release --build-name=1.0.0 --build-number=1 --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
-      - build/ios/archive/*.xcarchive
+      - /tmp/xcodebuild_logs/*.log
