@@ -1,5 +1,5 @@
-name: accounts_chat_app
-description: Accounts Chat message formatter
+name: accountschatapp
+description: Accounts Chat message formatter for iPhone
 publish_to: none
 version: 1.0.0+1
 environment:
