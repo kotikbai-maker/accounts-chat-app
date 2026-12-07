@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#111827">
 <title>Аккаунты 💬</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--line:#293550;--muted:#9aa8c2;--accent:#7c9cff;--text:#f5f7ff}
+:root{color-scheme:dark;--panel:#151d31;--line:#293550;--muted:#9aa8c2;--accent:#7c9cff;--text:#f5f7ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a31,#090d18 65%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
 main{max-width:560px;margin:0 auto;padding:28px 0 40px}h1{font-size:30px;text-align:center;margin:8px 0 5px}.sub{text-align:center;color:var(--muted);margin:0 0 24px;font-size:14px}
 .card{background:rgba(21,29,49,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
@@ -40,11 +40,16 @@ function makeMessage(){
  const voice=selected("voice"),chat=selected("chat");
  generated=$("kind").value==="admin"
  ? `Новый аккаунт с чатом💬\nвойс: ${voice}\nчат: ${chat}\nник: ${nick}\nпароль: ${pass}\n\nСледите за каналом чтобы не упустить новые акаунты:)\n\n~~заказать свой акаунт с чатом со своим ником и поролем без очереди~~\n\nакаунт был выдан админом🙂\nИграй только с впн или чат заблокируется`
- : `Новый акаунт с чатом💬\n**войс:** ${voice}\n**чат:** ${chat}\n**ник:** ${nick}\n**пароль:** ${pass}\nСледите за каналом чтобы не упустить новые акаунты:)\nменять пароль разрешено\n[заказать свой акаунт с чатом](https://t.me/sapsanok) со своим ником и поролем без очереди`;
+ : `Новый аккаунт с чатом💬\n**войс:** ${voice}\n**чат:** ${chat}\n**ник:** ${nick}\n**пароль:** ${pass}\nСледите за каналом чтобы не упустить новые акаунты:)\nменять пароль разрешено\n[заказать свой акаунт с чатом](https://t.me/sapsanok) со своим ником и поролем без очереди`;
  $("output").textContent=generated;$("resultCard").classList.remove("hidden");$("status").textContent="";
 }
 function clearFields(){$("nickname").value="";$("password").value="";document.querySelector('input[name="chat"][value="Да"]').checked=true;document.querySelector('input[name="voice"][value="Да"]').checked=true;$("kind").value="admin";$("nickname").focus()}
+async function copyText(value){
+ if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(value);return}
+ const area=document.createElement("textarea");area.value=value;area.setAttribute("readonly","");area.style.position="fixed";area.style.opacity="0";area.style.fontSize="16px";document.body.appendChild(area);area.select();area.setSelectionRange(0,area.value.length);
+ const copied=document.execCommand("copy");area.remove();if(!copied)throw new Error("copy failed");
+}
 $("make").addEventListener("click",makeMessage);
-$("copy").addEventListener("click",async()=>{if(!generated)return;try{await navigator.clipboard.writeText(generated);$("status").textContent="Скопировано! Поля очищены.";clearFields();generated="";$("output").textContent="Сообщение скопировано. Заполни форму для следующего аккаунта."}catch(e){$("status").textContent="Не удалось скопировать автоматически. Попробуй открыть приложение через HTTPS."}});
+$("copy").addEventListener("click",async()=>{if(!generated)return;try{await copyText(generated);$("status").textContent="Скопировано! Поля очищены.";clearFields();generated="";$("output").textContent="Сообщение скопировано. Заполни форму для следующего аккаунта."}catch(e){$("status").textContent="Не удалось скопировать. Попробуй нажать и удерживать текст, чтобы скопировать вручную."}});
 $("clear").addEventListener("click",()=>{clearFields();generated="";$("output").textContent="";$("status").textContent="Всё очищено."});
 </script></body></html>
